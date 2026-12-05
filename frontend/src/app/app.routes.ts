@@ -158,6 +158,16 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/game/game-dashboard/game-dashboard.component').then(m => m.GameDashboardComponent),
         title: 'Jeu de Trading Historique | TradeLAB',
       },
+        {
+        path: 'game/live',
+        loadComponent: () => import('./pages/game/game-live/game-live-lobby.component').then(m => m.GameLiveLobbyComponent), // 👈 Le NOUVEAU Lobby
+        title: 'Salle Vivante - Lobby | TradeLAB',
+      },
+      {
+        path: 'game/live/:scenarioId',
+        loadComponent: () => import('./pages/game/game-live/game-live.component').then(m => m.GameLiveComponent), // 👈 Ta salle avec Chat
+        title: 'Salle de Marché Vivante | TradeLAB',
+      },
       {
         path: 'game/results',
         loadComponent: () => import('./pages/game/game-results/game-results.component').then(m => m.GameResultsComponent),
@@ -169,7 +179,7 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
 
-      // ---------- IA & XAI ----------
+       // ---------- INTELLIGENCE ARTIFICIELLE (Les routes de ton ami) ----------
       { path: 'ai', loadComponent: () => import('./pages/ai/ai.component').then(m => m.AiComponent), title: 'Prédictions IA | TradeLAB' },
       { path: 'ai/agent', loadComponent: () => import('./pages/ai-agent/ai-agent.component').then(m => m.AiAgentComponent), title: 'Agent de Trading IA | TradeLAB' },
       { path: 'ai/sentiment', loadComponent: () => import('./pages/ai-sentiment/ai-sentiment.component').then(m => m.AiSentimentComponent), title: 'Analyse de Sentiment | TradeLAB' },

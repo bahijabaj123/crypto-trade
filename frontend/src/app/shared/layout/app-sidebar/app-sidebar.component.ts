@@ -66,10 +66,13 @@ export class AppSidebarComponent {
         { name: "Historique", path: "/history" },
       ],
     },
-    {
+        {
       name: "Salle de Marché (Défi)",
       icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.9 3.1l-1.2 5.6a3.4 3.4 0 0 0 5.9 2.9L9 15h6l1.6 1.6a3.4 3.4 0 0 0 5.9-2.9l-1.2-5.6A4 4 0 0 0 17.3 5z"/></svg>`,
-      path: "/game",
+      subItems: [
+        { name: "Défi Classique", path: "/game" },
+        { name: "Salle Vivante (Live)", path: "/game/live" }, // 👈 Lien direct vers TON lobby
+      ],
     },
     {
       name: "Analyse",
@@ -125,7 +128,6 @@ export class AppSidebarComponent {
   // MENU SECONDAIRE - COMPTE
   // ============================================================
   private tousLesMenusCompte: NavItem[] = [
-    // 👇 LE BLOC "GRAPHIQUES" A ÉTÉ SUPPRIMÉ ICI
     {
       name: "Profil",
       icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,
@@ -144,8 +146,9 @@ export class AppSidebarComponent {
     {
       name: "Administration",
       icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`,
-      subItems: [
+           subItems: [
         { name: "Tableau de bord", path: "/admin" },
+        { name: "Suivi en direct", path: "/admin/live", new: true },
         { name: "Utilisateurs", path: "/admin/users" },
         { name: "Scénarios du jeu", path: "/admin/game-scenarios" },
         { name: "Modèles IA", path: "/admin/ai-models" },

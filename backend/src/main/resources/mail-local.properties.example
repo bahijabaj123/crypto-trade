@@ -10,12 +10,12 @@
 app.mail.actif=true
 app.mail.expediteur=no-reply@cryptotrade.local
 
-# --- Option 1 : Mailtrap (boite de test : les emails ne partent pas vraiment) ---
-spring.mail.host=sandbox.smtp.mailtrap.io
-spring.mail.port=2525
-spring.mail.username=VOTRE_UTILISATEUR_MAILTRAP
-spring.mail.password=VOTRE_MOT_DE_PASSE_MAILTRAP
+  app.mail.expediteur=sarralaabidi30@gmail.com
+   spring.mail.host=smtp.gmail.com
+   spring.mail.port=587
+  spring.mail.username=sarralaabidi30@gmail.com
 
+spring.mail.password=elzwnyiyzllynlwv
 # --- Option 2 : Gmail (les emails partent vraiment) ---
 # Il faut la validation en 2 etapes + un "mot de passe d'application" (PAS votre mot de passe Gmail).
 # Remplacez le bloc Mailtrap ci-dessus par :

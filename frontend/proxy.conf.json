@@ -1,4 +1,10 @@
 {
+  "/api": {
+    "target": "http://localhost:8081",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
   "/binance-api": {
     "target": "https://api.binance.com",
     "secure": true,

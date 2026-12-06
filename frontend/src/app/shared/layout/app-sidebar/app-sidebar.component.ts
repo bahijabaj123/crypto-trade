@@ -155,6 +155,8 @@ export class AppSidebarComponent {
         { name: "Scénarios Stress", path: "/admin/stress-scenarios" },
        // { name: "Journal d'audit", path: "/admin/journal" },
         { name: "Traçabilité", path: "/admin/audit" },
+         { name: "Santé & Conformité", path: "/admin/sante" },
+        
       ],
     },
   ];

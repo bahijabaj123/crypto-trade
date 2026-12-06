@@ -12,6 +12,13 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./pages/admin-home/admin-home.component').then(m => m.AdminHomeComponent),
     title: 'Tableau de bord Admin | Crypto Simulator',
   },
+  {
+    path: 'admin/sante',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-sante/admin-sante.component').then(m => m.AdminSanteComponent),
+    title: 'Santé & Conformité | Crypto Simulator',
+  },
+
   { path: 'admin/stats', redirectTo: 'admin', pathMatch: 'full' },
   {
     path: 'admin/live',

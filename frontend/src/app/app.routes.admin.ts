@@ -25,6 +25,12 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./pages/admin-live/admin-spectateur.component').then(m => m.AdminSpectateurComponent),
     title: 'Spectateur | Crypto Simulator',
   },
+    {
+    path: 'admin/audit',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-audit/admin-audit.component').then(m => m.AdminAuditComponent),
+    title: 'Traçabilité | Crypto Simulator',
+  },
   {
     path: 'admin/users',
     canActivate: [adminGuard],

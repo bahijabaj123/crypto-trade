@@ -20,6 +20,9 @@ import java.util.Optional;
  * Jeton JWT (HS256) fabrique a la main avec les outils de Java : aucune dependance a ajouter.
  * Un jeton = entete.contenu.signature. Le contenu dit qui est la personne et jusqu'a quand le jeton est valable ;
  * la signature prouve qu'il a ete cree par ce serveur (et pas modifie).
+ *
+ * En ligne, le secret DOIT venir de la variable d'environnement JWT_SECRET (voir application-prod.properties) :
+ * il fait au moins 32 caracteres, sinon le serveur refuse de demarrer.
  */
 @Service
 public class JwtService {
@@ -34,6 +37,9 @@ public class JwtService {
     public JwtService(ObjectMapper json,
                       @Value("${app.security.jwt-secret:cryptotrade-secret-de-developpement-a-changer-en-production}") String secret,
                       @Value("${app.security.jwt-duree-heures:8}") long dureeHeures) {
+        if (secret == null || secret.length() < 32) {
+            throw new IllegalStateException("app.security.jwt-secret doit faire au moins 32 caracteres.");
+        }
         this.json = json;
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
         this.dureeSecondes = dureeHeures * 3600;

@@ -1,5 +1,7 @@
 package com.cryptotrade.backend.controller;
 
+import com.cryptotrade.backend.service.AuditService;
+import com.cryptotrade.backend.security.AuthContext;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
@@ -9,12 +11,14 @@ import java.util.*;
  */
 @RestController
 @RequestMapping("/api/admin/live")
-@CrossOrigin(origins = "*")
 public class AdminLiveController {
 
   private final GameLiveController jeu;
+  private final AuditService audit;
 
-  public AdminLiveController(GameLiveController jeu) { this.jeu = jeu; }
+  public AdminLiveController(GameLiveController jeu, AuditService audit) { this.jeu = jeu; this.audit = audit; }
+
+  private static String acteur() { return AuthContext.emailCourant(); }
 
   /** Liste de toutes les salles (état, joueurs, temps restant). */
   @GetMapping("/salles")
@@ -130,7 +134,7 @@ public class AdminLiveController {
       double fluxNet = total > 0 ? (achats - ventes) / total : 0;           // -1 (tout vendu) .. +1 (tout acheté)
       double dd = Math.min(30, p.drawdown);
       double score = 50 + 25 * fluxNet + 8 * Math.min(fomo, 3) + 4 * Math.min(achatBaisse, 2)
-        - 12 * Math.min(panique, 3) - 0.8 * dd + 0.5 * Math.max(-20, Math.min(20, p.pnlPct));
+                   - 12 * Math.min(panique, 3) - 0.8 * dd + 0.5 * Math.max(-20, Math.min(20, p.pnlPct));
       score = Math.max(0, Math.min(100, score));
 
       String humeur;
@@ -188,6 +192,7 @@ public class AdminLiveController {
   @PostMapping("/{code}/fermer")
   public void adminFermer(@PathVariable String code) {
     GameLiveController.LiveRoom r = jeu.salle(code);
+    audit.enregistrerPar(acteur(), "FERMETURE_SALLE", "salle " + code);
     synchronized (r) {
       r.fermee = true; r.statut = "TERMINE";
       r.annonce = "⛔ La salle a été fermée par l'administrateur."; r.annonceTs = System.currentTimeMillis();
@@ -199,6 +204,7 @@ public class AdminLiveController {
   @PostMapping("/{code}/exclure")
   public void adminExclure(@PathVariable String code, @RequestBody GameLiveController.JoinLiveRoomRequest req) {
     GameLiveController.LiveRoom r = jeu.salle(code);
+    audit.enregistrerPar(acteur(), "EXCLUSION_JOUEUR", "salle " + code + ", joueur " + req.pseudo);
     synchronized (r) {
       for (GameLiveController.LivePlayer p : r.joueurs) {
         if (p.pseudo.equals(req.pseudo)) { p.exclu = true; p.actif = false; }
@@ -212,13 +218,14 @@ public class AdminLiveController {
   public int adminAnnonce(@RequestBody AnnonceRequest req) {
     if (req.texte == null || req.texte.isBlank()) return 0;
     String t = req.texte.length() > 200 ? req.texte.substring(0, 200) : req.texte;
+    audit.enregistrerPar(acteur(), "ANNONCE_ADMIN", "cible " + (req.code == null || req.code.isBlank() ? "TOUTES" : req.code) + " : " + t);
     int n = 0;
     for (GameLiveController.LiveRoom r : jeu.toutesLesSalles()) {
       if (req.code != null && !req.code.isBlank() && !req.code.equalsIgnoreCase("TOUTES") && !r.code.equalsIgnoreCase(req.code)) continue;
       synchronized (r) {
         r.annonce = t; r.annonceTs = System.currentTimeMillis();
         r.messages.add(new GameLiveController.ChatMsg("📣 ADMIN", t, true));
-        r.evenements.add("ADMIN : " + t);
+        r.evenements.add("📣 ADMIN : " + t);
         n++;
       }
     }
@@ -227,8 +234,8 @@ public class AdminLiveController {
 
   public static class AnnonceRequest { public String code; public String texte; }
 
-  @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
-  @org.springframework.web.bind.annotation.ExceptionHandler(RuntimeException.class)
+  @ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
+  @ExceptionHandler(RuntimeException.class)
   public Map<String, String> erreur(RuntimeException e) {
     return Map.of("erreur", String.valueOf(e.getMessage()));
   }

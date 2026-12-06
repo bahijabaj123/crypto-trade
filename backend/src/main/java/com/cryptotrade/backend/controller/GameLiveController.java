@@ -1,5 +1,6 @@
 package com.cryptotrade.backend.controller;
 
+import com.cryptotrade.backend.service.AuditService;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
@@ -12,7 +13,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 @RestController
 @RequestMapping("/api/game/live")
-@CrossOrigin(origins = "*")
 public class GameLiveController {
 
   /** Liquidité du marché virtuel : impact(%) = 100 × notionnel / LIQUIDITE. À ajuster selon le capital des joueurs. */
@@ -20,12 +20,16 @@ public class GameLiveController {
   private static final double IMPACT_MAX = 60.0;       // plafond |impact| en %
   private static final double DEMI_VIE_MS = 60_000.0;  // l'impact retombe de moitié toutes les 60 s
   private final Map<String, LiveRoom> liveRooms = new ConcurrentHashMap<>();
+  private final AuditService audit;
+
+  public GameLiveController(AuditService audit) { this.audit = audit; }
 
   @PostMapping
   public LiveRoom createRoom(@RequestBody CreateLiveRoomRequest req) {
     String code = "LIVE-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
     LiveRoom room = new LiveRoom(code, req.scenarioId, req.pseudo, req.dureeMinutes > 0 ? req.dureeMinutes : 15);
     liveRooms.put(code, room);
+    audit.enregistrerPar(req.pseudo, "CREATION_SALLE", code + ", scenario " + req.scenarioId);
     return room;
   }
 
@@ -36,6 +40,7 @@ public class GameLiveController {
       boolean exists = room.joueurs.stream().anyMatch(j -> j.pseudo.equals(req.pseudo));
       if (!exists) {
         room.joueurs.add(new LivePlayer(req.pseudo));
+        audit.enregistrerPar(req.pseudo, "REJOINDRE_SALLE", code);
         room.evenements.add(req.pseudo + " a rejoint la salle.");
       } else {
         room.joueurs.stream().filter(j -> j.pseudo.equals(req.pseudo)).forEach(LivePlayer::toucher);
@@ -69,6 +74,8 @@ public class GameLiveController {
       room.decay();
       double delta = 100.0 * notionnel / LIQUIDITE * (req.action.contains("ACHET") ? 1 : -1);
       room.ajouterImpact(req.symbole, delta);
+      if (!req.bot)
+        audit.enregistrerPar(req.pseudo, "ORDRE", code + " : " + req.action + " " + String.format(Locale.US, "%.4f", req.quantite) + " " + req.symbole + " @ " + String.format(Locale.US, "%.2f", req.prix));
       room.evenements.add((req.bot ? "🤖 " : "") + req.pseudo + " a " + req.action + " "
         + String.format(Locale.US, "%.4f", req.quantite) + " " + req.symbole
         + " → impact " + String.format(Locale.US, "%+.2f", delta) + "%");
@@ -127,6 +134,7 @@ public class GameLiveController {
       room.debutMs = System.currentTimeMillis();
       room.dernierMajMs = room.debutMs;
       room.evenements.add("🔔 La partie commence !");
+      audit.enregistrerPar(req.pseudo, "DEBUT_PARTIE", code + ", " + (room.joueurs.size() - 1) + " joueur(s)");
     }
     return room;
   }

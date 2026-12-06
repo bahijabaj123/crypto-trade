@@ -1,9 +1,8 @@
-/**
- * Adresse du backend : localhost en développement, Render en ligne.
- * ➜ Remplace l'URL Render ci-dessous après l'étape 3 du déploiement.
- */
-const EN_LOCAL = typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+// Local (ng serve) ET Docker : le backend est toujours sur http://localhost:8081.
+// En ligne (Vercel) : le backend est sur Render.
+const hote = typeof location !== 'undefined' ? location.hostname : '';
+const enLocal = hote === 'localhost' || hote === '127.0.0.1';
 
-export const API_URL = EN_LOCAL
+export const API_URL = enLocal
   ? 'http://localhost:8081'
   : 'https://crypto-trade-6efj.onrender.com';

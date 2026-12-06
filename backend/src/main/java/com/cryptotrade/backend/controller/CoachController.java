@@ -8,7 +8,6 @@ import java.util.List;
 /** Coach IA : POST /api/coach/ask. Si le LLM est indisponible, source="local" et le front utilise son coach interne. */
 @RestController
 @RequestMapping("/api/coach")
-@CrossOrigin(origins = "*")
 public class CoachController {
 
   private final CoachService coach;

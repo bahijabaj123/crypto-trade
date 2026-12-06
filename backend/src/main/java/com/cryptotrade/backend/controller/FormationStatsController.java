@@ -12,7 +12,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * Le front envoie un petit événement à chaque action (voir suivi-formation.service.ts).
  */
 @RestController
-@CrossOrigin(origins = "*")
 public class FormationStatsController {
 
   private final Map<String, AtomicLong> lecOuvertes = new ConcurrentHashMap<>();

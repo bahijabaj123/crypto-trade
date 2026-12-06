@@ -7,7 +7,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 @RestController
 @RequestMapping("/api/game/rooms")
-@CrossOrigin(origins = "*")
 public class GameRoomController {
 
   // Nombre minimum de joueurs pour lancer une partie (mettre 1 pour tester seul)

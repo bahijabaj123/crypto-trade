@@ -9,8 +9,10 @@ import com.cryptotrade.backend.exception.RegleMetierException;
 import com.cryptotrade.backend.model.Role;
 import com.cryptotrade.backend.model.Utilisateur;
 import com.cryptotrade.backend.repository.UtilisateurRepository;
+import com.cryptotrade.backend.security.AdresseClient;
 import com.cryptotrade.backend.security.JwtService;
 import com.cryptotrade.backend.security.MotDePasseService;
+import com.cryptotrade.backend.security.ProtectionConnexion;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,18 +31,22 @@ public class AuthService {
     private final MotDePasseService motsDePasse;
     private final JwtService jwt;
     private final AuditService audit;
+    private final ProtectionConnexion protection;
 
-    public AuthService(UtilisateurRepository utilisateurs, MotDePasseService motsDePasse, JwtService jwt, AuditService audit) {
+    public AuthService(UtilisateurRepository utilisateurs, MotDePasseService motsDePasse, JwtService jwt,
+                       AuditService audit, ProtectionConnexion protection) {
         this.utilisateurs = utilisateurs;
         this.motsDePasse = motsDePasse;
         this.jwt = jwt;
         this.audit = audit;
+        this.protection = protection;
     }
 
     // ---------- Connexion / inscription ----------
 
     @Transactional
     public AuthReponse inscrire(RegisterRequest req) {
+        protection.limiterIp(AdresseClient.courante());
         String nom = req.nom() == null ? "" : req.nom().trim();
         String email = req.email() == null ? "" : req.email().trim().toLowerCase();
         if (nom.length() < 2 || nom.length() > 60) throw new RegleMetierException("Le nom doit avoir entre 2 et 60 caractères.");
@@ -58,15 +64,29 @@ public class AuthService {
     @Transactional
     public AuthReponse connecter(LoginRequest req) {
         String email = req.email() == null ? "" : req.email().trim().toLowerCase();
+        String ip = AdresseClient.courante();
+        // Trop d'essais (compte ou adresse IP) : on refuse AVANT meme de regarder le mot de passe.
+        protection.verifierAutorise(email, ip);
+
         Utilisateur u = utilisateurs.findByEmailIgnoreCase(email).orElse(null);
         // Meme message dans les deux cas : on ne revele pas si l'email existe.
         if (u == null || req.motDePasse() == null || !motsDePasse.verifier(req.motDePasse(), u.getMotDePasseHash())) {
-            audit.enregistrerPar(email.isEmpty() ? "anonyme" : email, "CONNEXION_ECHEC", "Email ou mot de passe incorrect");
+            String qui = email.isEmpty() ? "anonyme" : email;
+            audit.enregistrerPar(qui, "CONNEXION_ECHEC", "Email ou mot de passe incorrect (ip " + ip + ")");
+            if (protection.enregistrerEchec(email)) {
+                audit.enregistrerPar(qui, "COMPTE_VERROUILLE",
+                        "Trop d'echecs de connexion : verrouille " + protection.minutesDeVerrouillage() + " min (ip " + ip + ")");
+            }
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect.");
         }
         if (!u.isActif()) {
             audit.enregistrerPar(email, "CONNEXION_REFUSEE", "Compte bloqué");
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ce compte est bloqué. Contactez un administrateur.");
+        }
+        protection.enregistrerSucces(email);
+        // Migration transparente : si l'empreinte stockee est plus faible que le reglage actuel, on la renforce.
+        if (motsDePasse.doitEtreRehache(u.getMotDePasseHash())) {
+            u.setMotDePasseHash(motsDePasse.hasher(req.motDePasse()));
         }
         u.setDerniereConnexion(LocalDateTime.now());
         utilisateurs.save(u);
@@ -163,5 +183,8 @@ public class AuthService {
     private void verifierMotDePasse(String mdp) {
         if (mdp == null || mdp.length() < 8) throw new RegleMetierException("Le mot de passe doit avoir au moins 8 caractères.");
         if (mdp.length() > 100) throw new RegleMetierException("Le mot de passe est trop long.");
+        boolean lettre = mdp.chars().anyMatch(Character::isLetter);
+        boolean chiffre = mdp.chars().anyMatch(Character::isDigit);
+        if (!lettre || !chiffre) throw new RegleMetierException("Le mot de passe doit contenir au moins une lettre et un chiffre.");
     }
 }

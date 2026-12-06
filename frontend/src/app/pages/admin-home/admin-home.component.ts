@@ -29,7 +29,8 @@ export class AdminHomeComponent implements OnInit {
     { titre: 'Scénarios du jeu', texte: 'Ajouter, modifier, masquer', chemin: '/admin/game-scenarios' },
     { titre: 'Journal d’audit', texte: 'Qui a fait quoi, et quand', chemin: '/admin/journal' },
     { titre: 'Modèles IA', texte: 'Modèles et données (à venir)', chemin: '/admin/ai-models' },
-    { titre: 'Scénarios de stress', texte: 'Chocs de marché (à venir)', chemin: '/admin/stress-scenarios' }
+    { titre: 'Scénarios de stress', texte: 'Chocs de marché (à venir)', chemin: '/admin/stress-scenarios' },
+    { titre: 'Traçabilité', texte: 'Journal infalsifiable, intégrité', chemin: '/admin/audit' }
   ];
 
   ngOnInit(): void {

@@ -9,7 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Un joueur n'a qu'une réponse par salle (la dernière remplace la précédente). Stockage en mémoire.
  */
 @RestController
-@CrossOrigin(origins = "*")
 public class SondageController {
 
   private final Map<String, Retour> retours = new ConcurrentHashMap<>();
@@ -39,7 +38,7 @@ public class SondageController {
     for (Retour r : l) { rep[r.note - 1]++; somme += r.note; for (String t : r.tags) tags.merge(t, 1, Integer::sum); }
     List<Map<String, Object>> tagsListe = new ArrayList<>();
     tags.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
-      .forEach(e -> tagsListe.add(Map.of("tag", e.getKey(), "n", e.getValue())));
+        .forEach(e -> tagsListe.add(Map.of("tag", e.getKey(), "n", e.getValue())));
     List<Map<String, Object>> coms = new ArrayList<>();
     l.stream().filter(r -> !r.commentaire.isBlank()).sorted((a, b) -> Long.compare(b.ts, a.ts)).limit(100).forEach(r -> {
       Map<String, Object> m = new LinkedHashMap<>();

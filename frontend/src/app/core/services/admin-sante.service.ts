@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AuthService } from './auth.service';
+import { AuthService, API_BASE } from './auth.service';
 
 export interface SanteData {
   timestamp: string;
@@ -25,7 +25,7 @@ export interface SanteData {
 export class AdminSanteService {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
-  private apiUrl = '/api/admin/sante';
+  private apiUrl = `${API_BASE}/admin/sante`;
 
   getSante(): Observable<SanteData> {
     const jeton = this.auth.jeton;

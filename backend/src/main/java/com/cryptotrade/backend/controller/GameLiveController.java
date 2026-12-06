@@ -77,8 +77,8 @@ public class GameLiveController {
       if (!req.bot)
         audit.enregistrerPar(req.pseudo, "ORDRE", code + " : " + req.action + " " + String.format(Locale.US, "%.4f", req.quantite) + " " + req.symbole + " @ " + String.format(Locale.US, "%.2f", req.prix));
       room.evenements.add((req.bot ? "🤖 " : "") + req.pseudo + " a " + req.action + " "
-        + String.format(Locale.US, "%.4f", req.quantite) + " " + req.symbole
-        + " → impact " + String.format(Locale.US, "%+.2f", delta) + "%");
+              + String.format(Locale.US, "%.4f", req.quantite) + " " + req.symbole
+              + " → impact " + String.format(Locale.US, "%+.2f", delta) + "%");
     }
     return room;
   }
@@ -197,7 +197,7 @@ public class GameLiveController {
     return "EN_COURS";
   }
 
-  Collection<LiveRoom> toutesLesSalles() { return liveRooms.values(); }
+  public List<LiveRoom> toutesLesSalles()  { return new ArrayList<>(liveRooms.values()); }
   LiveRoom salle(String code) { return trouver(code); }
 
   @PostMapping("/{code}/leave")

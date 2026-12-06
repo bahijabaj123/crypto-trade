@@ -5,12 +5,20 @@ import { AuthService } from './auth.service';
 
 export interface SanteData {
   timestamp: string;
+  scoreSanteGlobal: number;
+  joueursConnectes: number;
   baseDonnees: { status: string; latence: number; erreur?: string };
-  binance: { status: string; latence: number; erreur?: string };
+  binance: { status: string; latence: number; cacheHitRatio: number; erreur?: string };
+  tradingEngine: { ordresParSeconde: number; latenceExecutionMs: number; totalOrdresDefi: number };
   coachIA: { status: string; modeDegrade: boolean };
-  securite: { verrouillageActif: boolean; dureeVerrouMin: number };
+  securite: {
+    verrouillageActif: boolean;
+    dureeVerrouMin: number;
+    requetesBloqueesRateLimit: number;
+    tentativesModulesInterdits: number;
+  };
   audit: { status: string; totalLignes: number; modeDemo: boolean };
-  systeme: { memoireUtiliseeMb: number; memoireMaxMb: number; pourcentageMemoire: number };
+  systeme: { memoireUtiliseeMb: number; memoireMaxMb: number; pourcentageMemoire: number; uptimeSec: number };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -21,16 +29,10 @@ export class AdminSanteService {
 
   getSante(): Observable<SanteData> {
     const jeton = this.auth.jeton;
-    
-    // On crée un objet HttpHeaders vide par défaut
     let headers = new HttpHeaders();
-    
-    // Si on a un jeton, on ajoute le header
     if (jeton) {
       headers = headers.set('Authorization', `Bearer ${jeton}`);
     }
-
-    // On passe l'objet HttpHeaders (qui est toujours valide)
     return this.http.get<SanteData>(this.apiUrl, { headers });
   }
 }

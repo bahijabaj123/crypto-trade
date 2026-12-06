@@ -26,9 +26,8 @@ import { interval, Subscription } from 'rxjs';
   </div>
 
   @if (data(); as d) {
-    <!-- CARTES KPIs -->
+    <!-- CARTES KPIs HAUT -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      
       <!-- Base de données -->
       <div class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
         <div class="flex items-center gap-2 mb-3">
@@ -38,13 +37,10 @@ import { interval, Subscription } from 'rxjs';
           <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Base de données</p>
         </div>
         <div class="flex items-end justify-between">
-          <span class="font-black text-2xl" [class]="d.baseDonnees.status === 'OK' ? 'text-green-500' : 'text-red-500'">
-            {{ d.baseDonnees.status }}
-          </span>
+          <span class="font-black text-2xl" [class]="d.baseDonnees.status === 'OK' ? 'text-green-500' : 'text-red-500'">{{ d.baseDonnees.status }}</span>
           <span class="text-sm font-mono text-gray-500 dark:text-gray-400">{{ d.baseDonnees.latence }} ms</span>
         </div>
       </div>
-
       <!-- Binance API -->
       <div class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
         <div class="flex items-center gap-2 mb-3">
@@ -54,13 +50,10 @@ import { interval, Subscription } from 'rxjs';
           <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider">API Binance</p>
         </div>
         <div class="flex items-end justify-between">
-          <span class="font-black text-2xl" [class]="d.binance.status === 'OK' ? 'text-green-500' : 'text-red-500'">
-            {{ d.binance.status }}
-          </span>
+          <span class="font-black text-2xl" [class]="d.binance.status === 'OK' ? 'text-green-500' : 'text-red-500'">{{ d.binance.status }}</span>
           <span class="text-sm font-mono text-gray-500 dark:text-gray-400">{{ d.binance.latence }} ms</span>
         </div>
       </div>
-
       <!-- Coach IA -->
       <div class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
         <div class="flex items-center gap-2 mb-3">
@@ -70,15 +63,12 @@ import { interval, Subscription } from 'rxjs';
           <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Coach IA (Groq)</p>
         </div>
         <div class="flex items-end justify-between">
-          <span class="font-black text-2xl" [class]="d.coachIA.status === 'OK' ? 'text-green-500' : 'text-amber-500'">
-            {{ d.coachIA.status }}
-          </span>
+          <span class="font-black text-2xl" [class]="d.coachIA.status === 'OK' ? 'text-green-500' : 'text-amber-500'">{{ d.coachIA.status }}</span>
           @if (d.coachIA.modeDegrade) {
             <span class="text-[10px] px-2 py-0.5 bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 rounded border border-amber-300 dark:border-amber-500/40 font-bold">DÉGRADÉ</span>
           }
         </div>
       </div>
-
       <!-- Audit -->
       <div class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
         <div class="flex items-center gap-2 mb-3">
@@ -88,23 +78,21 @@ import { interval, Subscription } from 'rxjs';
           <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Journal d'audit</p>
         </div>
         <div class="flex items-end justify-between">
-          <span class="font-black text-2xl" [class]="d.audit.status === 'INTÈGRE' ? 'text-green-500' : 'text-red-500'">
-            {{ d.audit.status }}
-          </span>
+          <span class="font-black text-2xl" [class]="d.audit.status === 'INTÈGRE' ? 'text-green-500' : 'text-red-500'">{{ d.audit.status }}</span>
           <span class="text-sm font-mono text-gray-500 dark:text-gray-400">{{ d.audit.totalLignes }} lignes</span>
         </div>
       </div>
     </div>
 
-    <!-- GRAPHIQUES ET DÉTAILS -->
+    <!-- GRILLE DE DÉTAILS (3 colonnes) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       
-      <!-- Jauge mémoire -->
+      <!-- Carte 1 : Jauge mémoire -->
       <div class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex flex-col items-center shadow-sm">
         <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider mb-4 self-start">Mémoire JVM</p>
         <apx-chart
           [series]="[d.systeme.pourcentageMemoire]"
-          [chart]="{ type: 'radialBar', height: 250, background: 'transparent' }"
+          [chart]="{ type: 'radialBar', height: 220, background: 'transparent' }"
           [plotOptions]="{ radialBar: { hollow: { size: '65%', background: 'transparent' }, track: { background: 'transparent' }, dataLabels: { name: { show: false }, value: { fontSize: '28px', color: '#6366f1', fontWeight: '900', offsetY: 5 } } } }"
           [colors]="d.systeme.pourcentageMemoire > 80 ? ['#ef4444'] : ['#6366f1']"
           [labels]="['Utilisée']"
@@ -113,70 +101,70 @@ import { interval, Subscription } from 'rxjs';
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 font-mono">
           <span class="font-bold text-gray-800 dark:text-white">{{ d.systeme.memoireUtiliseeMb }} Mo</span> / {{ d.systeme.memoireMaxMb }} Mo
         </p>
+        <p class="text-[10px] text-gray-400 mt-1">Uptime : {{ d.systeme.uptimeSec / 60 | number:'1.0-0' }} min</p>
       </div>
 
-      <!-- Tableau de conformité NF -->
-      <div class="lg:col-span-2 bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm">
-        <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider mb-4">Tableau de conformité (NF1 à NF5)</p>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead>
-              <tr class="text-gray-400 border-b border-gray-200 dark:border-gray-800">
-                <th class="py-3 font-medium">Exigence</th>
-                <th class="py-3 font-medium text-center">Statut</th>
-                <th class="py-3 font-medium text-right">Détail</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-gray-800/50">
-              <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
-                <td class="py-3 font-medium">Disponibilité (Base de données)</td>
-                <td class="text-center">
-                  <span class="px-2.5 py-1 rounded-md text-[11px] font-bold" [class]="d.baseDonnees.status === 'OK' ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400'">
-                    {{ d.baseDonnees.status === 'OK' ? 'CONFORME' : 'ÉCHEC' }}
-                  </span>
-                </td>
-                <td class="text-right font-mono text-gray-500 dark:text-gray-400">{{ d.baseDonnees.latence }} ms</td>
-              </tr>
-              <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
-                <td class="py-3 font-medium">Résilience (API Binance)</td>
-                <td class="text-center">
-                  <span class="px-2.5 py-1 rounded-md text-[11px] font-bold" [class]="d.binance.status === 'OK' ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400'">
-                    {{ d.binance.status === 'OK' ? 'CONFORME' : 'ÉCHEC' }}
-                  </span>
-                </td>
-                <td class="text-right font-mono text-gray-500 dark:text-gray-400">{{ d.binance.latence }} ms</td>
-              </tr>
-              <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
-                <td class="py-3 font-medium">Traçabilité (Intégrité SHA-256)</td>
-                <td class="text-center">
-                  <span class="px-2.5 py-1 rounded-md text-[11px] font-bold" [class]="d.audit.status === 'INTÈGRE' ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400'">
-                    {{ d.audit.status === 'INTÈGRE' ? 'CONFORME' : 'ALTÉRÉ' }}
-                  </span>
-                </td>
-                <td class="text-right font-mono text-gray-500 dark:text-gray-400">{{ d.audit.totalLignes }} lignes</td>
-              </tr>
-              <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
-                <td class="py-3 font-medium">Sécurité (Verrouillage)</td>
-                <td class="text-center">
-                  <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400">CONFORME</span>
-                </td>
-                <td class="text-right font-mono text-gray-500 dark:text-gray-400">{{ d.securite.dureeVerrouMin }} min</td>
-              </tr>
-              <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
-                <td class="py-3 font-medium">Explicabilité (Coach IA)</td>
-                <td class="text-center">
-                  <span class="px-2.5 py-1 rounded-md text-[11px] font-bold" [class]="d.coachIA.status === 'OK' ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'">
-                    {{ d.coachIA.status === 'OK' ? 'CONFORME' : 'DÉGRADÉ' }}
-                  </span>
-                </td>
-                <td class="text-right font-mono text-gray-500 dark:text-gray-400">Fallback local</td>
-              </tr>
-            </tbody>
-          </table>
+      <!-- Carte 2 : Performance Salle de Marché & Cache -->
+      <div class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Moteur de Trading & Cache</p>
+          <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-brand-500/10 text-brand-500">
+            {{ d.joueursConnectes }} joueurs
+          </span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Cache Hit Ratio -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-gray-500 dark:text-gray-400">Efficacité Cache Cotations</span>
+              <span class="font-mono font-bold text-emerald-500">{{ d.binance.cacheHitRatio }}%</span>
+            </div>
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" [style.width.%]="d.binance.cacheHitRatio"></div>
+            </div>
+          </div>
+
+          <!-- Vitesse d'exécution -->
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-gray-100 dark:border-gray-800">
+            <div>
+              <p class="text-[11px] text-gray-400 uppercase">Débit Ordres</p>
+              <p class="text-xl font-black text-gray-800 dark:text-white">{{ d.tradingEngine.ordresParSeconde }} <span class="text-xs font-normal text-gray-400">TPS</span></p>
+            </div>
+            <div>
+              <p class="text-[11px] text-gray-400 uppercase">Exécution Ordre</p>
+              <p class="text-xl font-black text-blue-500">{{ d.tradingEngine.latenceExecutionMs }} <span class="text-xs font-normal text-gray-400">ms</span></p>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
+      <!-- Carte 3 : Bouclier Anti-Triche & SLA -->
+      <div class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Bouclier Anti-Triche</p>
+          <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500">
+            SLA {{ d.scoreSanteGlobal }}/100
+          </span>
+        </div>
+
+        <div class="space-y-2.5 text-sm">
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.02]">
+            <span class="text-gray-500 dark:text-gray-400 text-xs">Spams bloqués (Rate Limit)</span>
+            <span class="font-mono font-bold text-amber-500">{{ d.securite.requetesBloqueesRateLimit }}</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.02]">
+            <span class="text-gray-500 dark:text-gray-400 text-xs">Accès modules verrouillés</span>
+            <span class="font-mono font-bold text-red-500">{{ d.securite.tentativesModulesInterdits }}</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.02]">
+            <span class="text-gray-500 dark:text-gray-400 text-xs">Ordres validés (Défi)</span>
+            <span class="font-mono font-bold text-gray-800 dark:text-white">{{ d.tradingEngine.totalOrdresDefi }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
   } @else {
     <div class="flex flex-col items-center justify-center py-20 gap-4">
       <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>

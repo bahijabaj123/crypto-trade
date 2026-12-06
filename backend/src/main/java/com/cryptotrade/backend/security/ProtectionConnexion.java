@@ -8,6 +8,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 
 /**
@@ -33,6 +34,9 @@ public class ProtectionConnexion {
     private final Map<String, EtatCompte> comptes = new HashMap<>();
     private final Map<String, EtatIp> ips = new HashMap<>();
 
+    // 👇 Compteur global des requêtes bloquées (spams/rate-limit)
+    private final AtomicLong requetesBloquees = new AtomicLong(0);
+
     @Autowired
     public ProtectionConnexion(
             @Value("${app.security.max-echecs-connexion:5}") int maxEchecs,
@@ -57,6 +61,7 @@ public class ProtectionConnexion {
         long now = horloge.getAsLong();
         EtatCompte e = comptes.get(email);
         if (e != null && e.verrouJusqua > now) {
+            requetesBloquees.incrementAndGet(); // 👈
             long minutes = (e.verrouJusqua - now + 59_999) / 60_000;
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "Trop de tentatives. Réessayez dans " + minutes + " minute(s).");
@@ -70,8 +75,10 @@ public class ProtectionConnexion {
         EtatIp s = ips.computeIfAbsent(ip == null ? "?" : ip, k -> new EtatIp());
         if (now - s.debut >= 60_000) { s.debut = now; s.compteur = 0; }
         s.compteur++;
-        if (s.compteur > maxParMinuteIp)
+        if (s.compteur > maxParMinuteIp) {
+            requetesBloquees.incrementAndGet(); // 👈
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Trop de requêtes. Patientez une minute.");
+        }
     }
 
     /** Un echec de connexion. Renvoie true si CET echec vient de verrouiller le compte. */
@@ -95,6 +102,9 @@ public class ProtectionConnexion {
     }
 
     public int minutesDeVerrouillage() { return (int) (verrouMs / 60_000); }
+
+    // 👇 Getter pour le dashboard
+    public long getRequetesBloquees() { return requetesBloquees.get(); }
 
     private void nettoyer(long now) {
         if (comptes.size() > MAX_ENTREES)

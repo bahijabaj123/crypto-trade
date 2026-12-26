@@ -192,42 +192,63 @@ export const routes: Routes = [
       { path: 'ai/sentiment', loadComponent: () => import('./pages/ai-sentiment/ai-sentiment.component').then(m => m.AiSentimentComponent), title: 'Analyse de Sentiment | TradeLAB' },
       { path: 'xai', loadComponent: () => import('./pages/xai/xai.component').then(m => m.XaiComponent), title: 'Explicabilité XAI | TradeLAB' },
 
-      // ---------- FORMATION ----------
+       // ---------- FORMATION ----------
+      {
+        path: 'learning/lab/crise',
+        loadComponent: () => import('./pages/crisis-lab/crisis-lab.component').then(m => m.CrisisLabComponent),
+        title: 'Théâtre de crise | Crypto Simulator',
+      },
+      {
+        path: 'learning/lab/biais',
+        loadComponent: () => import('./pages/bias-lab/bias-lab.component').then(m => m.BiasLabComponent),
+        title: 'Arène des biais | Crypto Simulator',
+      },
+      {
+        path: 'learning/lab/mentor',
+        loadComponent: () => import('./pages/mentor-lab/mentor-lab.component').then(m => m.MentorLabComponent),
+        title: 'Mentor socratique | Crypto Simulator',
+      },
+      {
+        path: 'learning/lab',
+        loadComponent: () => import('./pages/learning-lab/learning-lab.component').then(m => m.LearningLabComponent),
+        title: 'Lab IA | Crypto Simulator',
+      },
       {
         path: 'learning/course/:courseId/lesson/:lessonId',
         loadComponent: () => import('./pages/learning-course/learning-course.component').then(m => m.LearningCourseComponent),
-        title: 'Leçon | TradeLAB',
+        title: 'Leçon | Crypto Simulator',
       },
       {
         path: 'learning/course/:courseId',
         loadComponent: () => import('./pages/learning-course/learning-course.component').then(m => m.LearningCourseComponent),
-        title: 'Module | TradeLAB',
+        title: 'Module | Crypto Simulator',
       },
       {
         path: 'learning/quiz/:quizId',
         loadComponent: () => import('./pages/quiz-player/quiz-player.component').then(m => m.QuizPlayerComponent),
-        title: 'Quiz en cours | TradeLAB',
+        title: 'Quiz en cours | Crypto Simulator',
       },
       {
         path: 'learning/quiz',
         loadComponent: () => import('./pages/quiz/quiz.component').then(m => m.QuizComponent),
-        title: 'Quiz | TradeLAB',
+        title: 'Quiz | Crypto Simulator',
       },
       {
         path: 'learning/progress',
         loadComponent: () => import('./pages/learning-progress/learning-progress.component').then(m => m.LearningProgressComponent),
-        title: 'Progression | TradeLAB',
+        title: 'Progression | Crypto Simulator',
       },
       {
         path: 'learning',
         loadComponent: () => import('./pages/learning/learning.component').then(m => m.LearningComponent),
-        title: 'Formation | TradeLAB',
+        title: 'Formation | Crypto Simulator',
       },
       {
         path: 'quiz',
         redirectTo: 'learning/quiz',
         pathMatch: 'full',
       },
+
 
       // ---------- GRAPHIQUES ----------
       { path: 'charts/candles', loadComponent: () => import('./pages/charts-candles/charts-candles.component').then(m => m.ChartsCandlesComponent), title: 'Chandeliers | TradeLAB' },

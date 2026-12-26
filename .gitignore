@@ -50,3 +50,5 @@ Thumbs.db
 .mvn/
 mvnw
 mvnw.cmd
+# Outils de test de charge (binaire lourd)
+k6.exe

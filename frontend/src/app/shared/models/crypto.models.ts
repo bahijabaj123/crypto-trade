@@ -130,6 +130,16 @@ export interface AnalyseRisque {
   explications: string[];
   suggestion: string | null;
   joursHistorique: number;
+    // --- Nouveaux champs sectoriels ---
+  hhiSectoriel: number;
+  diversificationSectorielle: 'BONNE' | 'MOYENNE' | 'FAIBLE' | 'AUCUNE';
+  secteurPlusExpose: string | null;
+  expositionSecteurMaxPct: number;
+  expositionsSectorielles: ExpositionSecteur[];
+  correlationsSecteurs: CorrelationSecteurs[];
+  contributionsRisque: ContributionRisque[];
+  ratioDiversification: number;
+  messagesSecteurs: string[];
 }
 
 export interface ApercuRequest {
@@ -227,3 +237,21 @@ export interface ProjectionRisque {
   probabilitePerte10Pct: number;
   trajectoire: PointProjection[];
 }
+export interface ExpositionSecteur {
+  secteur: string;
+  valeurUsdt: number;
+  poidsPct: number;
+}
+
+export interface CorrelationSecteurs {
+  secteurA: string;
+  secteurB: string;
+  correlation: number;
+}
+
+export interface ContributionRisque {
+  secteur: string;
+  poidsPct: number;
+  contributionVarPct: number;
+}
+

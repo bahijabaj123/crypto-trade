@@ -68,4 +68,11 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./pages/admin-stress-scenarios/admin-stress-scenarios.component').then(m => m.AdminStressScenariosComponent),
     title: 'Scénarios Stress | Crypto Simulator',
   },
+  {
+  path: 'admin/performance',
+  canActivate: [adminGuard],
+  loadComponent: () => import('./pages/admin-performance/admin-performance.component').then(m => m.AdminPerformanceComponent),
+  title: 'Performance | Crypto Simulator',
+},
+
 ];

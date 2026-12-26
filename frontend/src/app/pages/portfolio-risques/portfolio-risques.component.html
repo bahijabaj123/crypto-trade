@@ -1,0 +1,246 @@
+<app-page-breadcrumb pageTitle="Stratégies de Risque" />
+
+@if (erreur(); as message) {
+  <div class="mb-6 rounded-xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
+    {{ message }}
+  </div>
+}
+
+@if (chargement()) {
+  <p class="text-sm text-gray-500 dark:text-gray-400">Chargement des stratégies de risque...</p>
+}
+
+@if (risque(); as r) {
+
+  <!-- ================= SCORE GLOBAL ================= -->
+  <div class="rounded-2xl bg-gradient-to-r p-6 text-white shadow-lg"
+       [class]="couleurScore(scoreDiversification())">
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <div>
+        <p class="text-sm opacity-90 mb-1">Score de diversification sectorielle</p>
+        <h2 class="text-4xl font-black">
+          {{ scoreDiversification() }}<span class="text-lg font-medium">/100</span>
+          <span class="ml-3 text-base font-medium opacity-90">{{ libelleScore(scoreDiversification()) }}</span>
+        </h2>
+      </div>
+      <div class="text-right">
+        <p class="text-xs opacity-80">HHI sectoriel</p>
+        <p class="text-2xl font-bold">{{ r.hhiSectoriel | number: '1.0-0' }}</p>
+        <p class="text-xs opacity-80">{{ libelleDiv(r.diversificationSectorielle) }}</p>
+      </div>
+    </div>
+    <div class="mt-3 h-2.5 w-full bg-white/25 rounded-full overflow-hidden">
+      <div class="h-full bg-white rounded-full transition-all"
+           [style.width.%]="scoreDiversification()"></div>
+    </div>
+    <p class="mt-2 text-xs opacity-80">
+      40 % HHI sectoriel + 30 % ratio de diversification + 30 % exposition max secteur
+    </p>
+  </div>
+
+  <!-- ================= STRATEGIE 1 : OPTIMISEUR MARKOWITZ ================= -->
+  <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
+    <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-base font-medium text-gray-800 dark:text-white/90">
+        Optimiseur de portefeuille (Markowitz simplifié)
+      </h3>
+      <span class="text-theme-xs text-gray-500 dark:text-gray-400">
+        Poids inversement proportionnels à la volatilité
+      </span>
+    </div>
+    <p class="text-theme-xs text-gray-500 dark:text-gray-400 mb-4">
+      Le système suggère une répartition par secteur qui minimise le risque pour le rendement actuel.
+      Un secteur peu volatil reçoit un poids plus élevé.
+    </p>
+
+    @if (optimiseur().length === 0) {
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        Aucune position ouverte : achetez des actifs pour voir des suggestions d'optimisation.
+      </p>
+    } @else {
+      <div class="space-y-3">
+        @for (s of optimiseur(); track s.secteur) {
+          <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-sm font-medium text-gray-800 dark:text-white/90">{{ s.secteur }}</span>
+              <span class="text-xs font-bold px-2 py-1 rounded"
+                    [class]="couleurAction(s.action)">
+                {{ s.action }}
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-xs">
+              <div>
+                <span class="text-gray-500 dark:text-gray-400">Poids actuel</span>
+                <p class="text-base font-bold text-gray-800 dark:text-white/90">{{ s.poidsActuel | number: '1.1-1' }} %</p>
+              </div>
+              <div>
+                <span class="text-gray-500 dark:text-gray-400">Poids optimal</span>
+                <p class="text-base font-bold text-brand-500">{{ s.poidsOptimal | number: '1.1-1' }} %</p>
+              </div>
+              <div>
+                <span class="text-gray-500 dark:text-gray-400">Volatilité</span>
+                <p class="text-base font-bold text-gray-800 dark:text-white/90">{{ s.volatilite | number: '1.1-1' }} %</p>
+              </div>
+            </div>
+            <!-- Barre comparative -->
+            <div class="mt-2 relative h-2 bg-gray-200 dark:bg-gray-800 rounded-full">
+              <div class="absolute h-2 rounded-full bg-gray-400"
+                   [style.width.%]="s.poidsActuel"></div>
+              <div class="absolute h-2 rounded-full"
+                   [class]="s.delta > 0 ? 'bg-success-500' : 'bg-error-500'"
+                   [style.width.%]="s.poidsOptimal"
+                   style="opacity: 0.7"></div>
+            </div>
+            <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              Delta : <span class="font-mono font-bold"
+                           [class]="s.delta > 0 ? 'text-success-600' : s.delta < 0 ? 'text-error-600' : 'text-gray-500'">
+                {{ s.delta > 0 ? '+' : '' }}{{ s.delta | number: '1.1-1' }} pts
+              </span>
+            </p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ================= STRATEGIE 2 : DETECTION D'ANOMALIES ================= -->
+  <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
+    <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-base font-medium text-gray-800 dark:text-white/90">
+         Détection d'anomalies sectorielles
+      </h3>
+      <span class="text-theme-xs text-gray-500 dark:text-gray-400">
+        Z-score sur la volatilité 7j vs 90j
+      </span>
+    </div>
+    <p class="text-theme-xs text-gray-500 dark:text-gray-400 mb-4">
+      Un secteur dont la volatilité récente s'écarte de plus de 1,5 écart-type de sa volatilité
+      historique est signalé. Au-delà de 2, c'est une anomalie critique.
+    </p>
+
+    @if (anomalies().length === 0) {
+      <div class="rounded-xl border border-success-200 bg-success-50 p-4 dark:border-success-500/30 dark:bg-success-500/10">
+        <p class="text-sm text-success-700 dark:text-success-400">
+           Aucune anomalie détectée : tous les secteurs se comportent normalement.
+        </p>
+      </div>
+    } @else {
+      <div class="space-y-3">
+        @for (a of anomalies(); track a.secteur) {
+          <div class="rounded-xl border p-4" [class]="couleurNiveauAnomalie(a.niveau)">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-sm font-bold" [class]="couleurTexteAnomalie(a.niveau)">
+                {{ a.niveau === 'CRITIQUE' ? '🚨' : '⚠️' }} {{ a.secteur }}
+              </span>
+              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-white/50"
+                    [class]="couleurTexteAnomalie(a.niveau)">
+                z = {{ a.zScore | number: '1.2-2' }}
+              </span>
+            </div>
+            <p class="text-sm mb-2" [class]="couleurTexteAnomalie(a.niveau)">
+              {{ a.message }}
+            </p>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <span class="opacity-70">Volatilité 7 derniers jours</span>
+                <p class="text-base font-bold">{{ a.volRecente | number: '1.2-2' }} %</p>
+              </div>
+              <div>
+                <span class="opacity-70">Volatilité historique (90j)</span>
+                <p class="text-base font-bold">{{ a.volHistorique | number: '1.2-2' }} %</p>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ================= STRATEGIE 3 : HEATMAP CORRELATIONS ================= -->
+  <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
+    <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-base font-medium text-gray-800 dark:text-white/90">
+         Matrice de corrélation sectorielle
+      </h3>
+      <span class="text-theme-xs text-gray-500 dark:text-gray-400">
+        ρ ∈ [-1, 1] sur 90 jours
+      </span>
+    </div>
+    <p class="text-theme-xs text-gray-500 dark:text-gray-400 mb-4">
+      Deux secteurs très corrélés (&gt; 0,7, en rouge) n'apportent pas de diversification réelle.
+      Les secteurs verts sont décorrélés : les combiner réduit vraiment le risque.
+    </p>
+
+    @if (matrice(); as m) {
+      @if (m.secteurs.length < 2) {
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          Il faut au moins 2 secteurs dans le portefeuille pour calculer des corrélations.
+        </p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="text-xs border-collapse">
+            <thead>
+              <tr>
+                <th class="p-2 text-left text-gray-500 dark:text-gray-400 font-medium"></th>
+                @for (sec of m.secteurs; track sec) {
+                  <th class="p-2 text-center text-gray-500 dark:text-gray-400 font-medium">
+                    {{ courtSecteur(sec) }}
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (secA of m.secteurs; track secA; let i = $index) {
+                <tr>
+                  <td class="p-2 font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                    {{ courtSecteur(secA) }}
+                  </td>
+                  @for (secB of m.secteurs; track secB; let j = $index) {
+                    <td class="p-2 text-center font-mono font-bold rounded"
+                        [style.background-color]="couleurHeatmap(m.matrice[i][j])"
+                        [style.color]="couleurTexteHeatmap(m.matrice[i][j])"
+                        [title]="secA + ' ↔ ' + secB + ' : ' + (m.matrice[i][j] | number: '1.2-2') + ' (' + libelleCorrelation(m.matrice[i][j]) + ')'">
+                      {{ m.matrice[i][j] | number: '1.2-2' }}
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Légende -->
+        <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded" style="background-color:#22c55e"></span>
+            Décorrélés (&lt; 0,2)
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded" style="background-color:#84cc16"></span>
+            Faiblement (0,2–0,4)
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded" style="background-color:#f59e0b"></span>
+            Corrélés (0,4–0,7)
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded" style="background-color:#ef4444"></span>
+            Très corrélés (&gt; 0,7)
+          </span>
+        </div>
+      }
+    } @else {
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        Matrice indisponible (historique de prix manquant).
+      </p>
+    }
+  </div>
+
+  <!-- Lien retour vers le portefeuille -->
+  <div class="mt-6">
+    <a routerLink="/portfolio"
+       class="inline-flex items-center gap-2 text-sm font-medium text-brand-500 hover:underline">
+      ← Retour au portefeuille (visualisation)
+    </a>
+  </div>
+}

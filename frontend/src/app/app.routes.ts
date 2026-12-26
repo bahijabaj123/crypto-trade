@@ -104,6 +104,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/portfolio/portfolio.component').then(m => m.PortfolioComponent),
         title: 'Portefeuille | TradeLAB',
       },
+        {
+    path: 'portfolio/risques',
+    loadComponent: () =>
+      import('./pages/portfolio-risques/portfolio-risques.component')
+        .then(m => m.PortfolioRisquesComponent),
+    title: 'Stratégies de Risque | Crypto Simulator',
+  },
       {
         path: 'history',
         loadComponent: () => import('./pages/history/history.component').then(m => m.HistoryComponent),

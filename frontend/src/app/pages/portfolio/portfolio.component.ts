@@ -209,4 +209,43 @@ export class PortfolioComponent {
   prixObsoletes(p: PortefeuilleVue): boolean {
     return p.positionsOuvertes.some((pos) => !pos.prixDisponible);
   }
+
+    /** Couleur du HHI sectoriel. */
+  couleurHhiSectoriel(hhi: number): string {
+    if (hhi <= 2000) return 'text-success-600 dark:text-success-500';
+    if (hhi <= 3333) return 'text-warning-600 dark:text-warning-500';
+    return 'text-error-600 dark:text-error-500';
+  }
+
+  /** Largeur de la barre HHI sectoriel (0-100%). */
+  largeurHhiSectoriel(hhi: number): number {
+    return Math.min(100, (hhi / 10000) * 100);
+  }
+
+  /** Couleur de la barre HHI sectoriel. */
+  couleurBarreHhiSectoriel(hhi: number): string {
+    if (hhi <= 2000) return 'bg-success-500';
+    if (hhi <= 3333) return 'bg-warning-500';
+    return 'bg-error-500';
+  }
+
+  /** Libellé de la diversification sectorielle. */
+  libelleDiversificationSectorielle(d: string): string {
+    return { BONNE: 'Bonne', MOYENNE: 'Moyenne', FAIBLE: 'Faible', AUCUNE: 'Aucune position' }[d] ?? d;
+  }
+
+  /** Couleur d'une corrélation (rouge si > 0.7, vert si < 0.3). */
+  couleurCorrelation(corr: number): string {
+    if (Math.abs(corr) > 0.7) return 'text-error-600 dark:text-error-500';
+    if (Math.abs(corr) > 0.4) return 'text-warning-600 dark:text-warning-500';
+    return 'text-success-600 dark:text-success-500';
+  }
+
+  /** Libellé d'une corrélation. */
+  libelleCorrelation(corr: number): string {
+    if (Math.abs(corr) > 0.7) return 'Très corrélés';
+    if (Math.abs(corr) > 0.4) return 'Corrélés';
+    return 'Décorrélés';
+  }
+  
 }

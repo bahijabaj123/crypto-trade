@@ -369,7 +369,7 @@
   <!-- ================= PORTEFEUILLE MULTI-MARCHÉS (SIMULÉ) ================= -->
   <div class="mt-8">
     <h2 class="text-xl font-bold text-gray-800 dark:text-white/90 mb-4">Portefeuille Multi-Marchés (Simulé)</h2>
-    
+
     <!-- Stats Solde & Investi -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
       <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
@@ -393,10 +393,10 @@
       <div class="px-5 py-4 border-b border-gray-100 dark:border-white/[0.05]">
         <h3 class="text-base font-medium text-gray-800 dark:text-white/90">Mes positions (Actions, Forex, Matières premières)</h3>
       </div>
-      
+
       @if (simPortfolio.positions.length === 0) {
         <p class="px-5 py-6 text-sm text-gray-500 dark:text-gray-400">
-          Aucune position ouverte sur les autres marchés. 
+          Aucune position ouverte sur les autres marchés.
           <a routerLink="/trading" class="text-brand-500 hover:underline">Passer un ordre</a>
         </p>
       } @else {
@@ -419,7 +419,7 @@
                 @let valeurActuelle = prixActuel * pos.quantite;
                 @let pnl = valeurActuelle - pos.totalInvesti;
                 @let pnlPct = pos.totalInvesti > 0 ? (pnl / pos.totalInvesti) * 100 : 0;
-                
+
                 <tr>
                   <td class="px-5 py-4 text-sm font-medium text-gray-800 dark:text-white/90">{{ pos.symbole }}</td>
                   <td class="px-5 py-4 text-sm text-gray-500 dark:text-gray-400 capitalize">{{ pos.market }}</td>
@@ -428,7 +428,7 @@
                   <td class="px-5 py-4 text-right text-sm text-gray-800 dark:text-white/90">{{ prixActuel | number: '1.2-4' }} $</td>
                   <td class="px-5 py-4 text-right text-sm font-medium text-gray-800 dark:text-white/90">{{ valeurActuelle | number: '1.2-2' }} $</td>
                   <td class="px-5 py-4 text-right text-sm font-medium" [class]="pnl >= 0 ? 'text-success-500' : 'text-error-500'">
-                    {{ pnl >= 0 ? '+' : '' }}{{ pnl | number: '1.2-2' }} $ 
+                    {{ pnl >= 0 ? '+' : '' }}{{ pnl | number: '1.2-2' }} $
                     <span class="text-xs">({{ pnl >= 0 ? '+' : '' }}{{ pnlPct | number: '1.2-2' }} %)</span>
                   </td>
                 </tr>

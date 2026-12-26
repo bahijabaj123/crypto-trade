@@ -34,6 +34,27 @@ export class CryptoApiService {
     return this.http.get<TransactionVue[]>(`${API_URL}/transactions`);
   }
 
+  // ================= STRATÉGIES DE RISQUE =================
+
+  /** Optimiseur de portefeuille : suggestions de répartition par secteur (Markowitz simplifié). */
+  getOptimiseur(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/portefeuille/strategies/optimiseur`);
+  }
+
+  /** Détection d'anomalies sectorielles (z-score volatilité 7j vs 90j). */
+  getAnomalies(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/portefeuille/strategies/anomalies`);
+  }
+
+  /** Matrice de corrélation entre secteurs (pour la heatmap). */
+  getMatriceCorrelations(): Observable<{ secteurs: string[]; matrice: number[][] }> {
+    return this.http.get<{ secteurs: string[]; matrice: number[][] }>(
+      `${API_URL}/portefeuille/strategies/matrice-correlations`
+    );
+  }
+
+  // ================= ORDRES =================
+
   getOrdres(): Observable<OrdreVue[]> {
     return this.http.get<OrdreVue[]>(`${API_URL}/ordres`);
   }
@@ -42,46 +63,42 @@ export class CryptoApiService {
     return this.http.post<ResultatOrdre>(`${API_URL}/ordres`, demande);
   }
 
-  /** Annule un ordre en attente. */
   annulerOrdre(id: number): Observable<OrdreVue> {
     return this.http.delete<OrdreVue>(`${API_URL}/ordres/${id}`);
   }
 
-  /** Courbe de la valeur totale du portefeuille dans le temps. */
+  // ================= PORTEFEUILLE =================
+
   getHistoriqueValeur(): Observable<PointValeur[]> {
     return this.http.get<PointValeur[]>(`${API_URL}/portefeuille/historique-valeur`);
   }
 
-  /** Rendement, volatilité, VaR, Sharpe, drawdown, exposition, HHI, score de risque. */
   getRisque(): Observable<AnalyseRisque> {
     return this.http.get<AnalyseRisque>(`${API_URL}/portefeuille/risque`);
   }
 
-  /** Évaluation du risque d'un ordre AVANT de le passer (rien n'est exécuté). */
   apercuRisque(demande: ApercuRequest): Observable<ApercuRisque> {
     return this.http.post<ApercuRisque>(`${API_URL}/risque/apercu`, demande);
   }
 
-  /** Perte du portefeuille si le marché crypto chute de `choc` %. */
   getScenario(choc: number): Observable<ScenarioChoc> {
     return this.http.get<ScenarioChoc>(`${API_URL}/portefeuille/scenario`, { params: { choc } });
   }
 
-  /** Carnet d'ordres du marché : les meilleurs acheteurs et vendeurs. */
+  getProjection(jours: number): Observable<ProjectionRisque> {
+    return this.http.get<ProjectionRisque>(`${API_URL}/portefeuille/projection`, { params: { jours } });
+  }
+
+  // ================= MARCHÉ =================
+
   getCarnet(symbole: string, profondeur = 10): Observable<CarnetVue> {
     return this.http.get<CarnetVue>(`${API_URL}/marche/carnet/${symbole}`, { params: { profondeur } });
   }
 
-  /** Chandeliers d'une crypto (du plus ancien au plus récent). */
   getBougies(symbole: string, intervalle: string, limite = 60): Observable<BougieVue[]> {
     return this.http.get<BougieVue[]>(`${API_URL}/marche/bougies/${symbole}`, {
       params: { intervalle, limite },
     });
-  }
-
-  /** Projection Monte-Carlo du portefeuille sur `jours` jours. */
-  getProjection(jours: number): Observable<ProjectionRisque> {
-    return this.http.get<ProjectionRisque>(`${API_URL}/portefeuille/projection`, { params: { jours } });
   }
 
   getPrix(symboles: string[]): Observable<PrixVue[]> {

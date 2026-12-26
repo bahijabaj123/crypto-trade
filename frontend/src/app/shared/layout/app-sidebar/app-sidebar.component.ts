@@ -64,6 +64,7 @@ export class AppSidebarComponent {
       subItems: [
         { name: "Mes positions", path: "/portfolio" },
         { name: "Historique", path: "/history" },
+        { name: "Stratégies de risque", path: "/portfolio/risques" },
       ],
     },
         {
@@ -156,7 +157,7 @@ export class AppSidebarComponent {
        // { name: "Journal d'audit", path: "/admin/journal" },
         { name: "Traçabilité", path: "/admin/audit" },
          { name: "Santé & Conformité", path: "/admin/sante" },
-        
+        { name: "Performance (k6)", path: "/admin/performance" },
       ],
     },
   ];

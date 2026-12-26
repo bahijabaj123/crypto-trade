@@ -43,13 +43,19 @@ public class PortefeuilleService {
     /** Retourne le portefeuille de l'utilisateur, en le creant (avec le capital de depart) s'il n'existe pas. */
     @Transactional
     public Portefeuille getOrCreate(Long utilisateurId) {
-        return portefeuilleRepository.findByUtilisateurId(utilisateurId).orElseGet(() -> {
-            Portefeuille p = new Portefeuille();
-            p.setUtilisateurId(utilisateurId);
-            p.setSoldeInitial(soldeInitial.setScale(8, RoundingMode.HALF_UP));
-            p.setSoldeDisponible(soldeInitial.setScale(8, RoundingMode.HALF_UP));
-            return portefeuilleRepository.save(p);
-        });
+      return portefeuilleRepository.findByUtilisateurId(utilisateurId).orElseGet(() -> {
+        try {
+          Portefeuille p = new Portefeuille();
+          p.setUtilisateurId(utilisateurId);
+          p.setSoldeInitial(soldeInitial.setScale(8, RoundingMode.HALF_UP));
+          p.setSoldeDisponible(soldeInitial.setScale(8, RoundingMode.HALF_UP));
+          return portefeuilleRepository.save(p);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+          // Un autre thread/processus vient de créer le portefeuille au même moment
+          return portefeuilleRepository.findByUtilisateurId(utilisateurId)
+            .orElseThrow(() -> e);
+        }
+      });
     }
 
     @Transactional
